@@ -1,4 +1,4 @@
-function ProductCard({ product, onOpen, onDelete }) {
+function ProductCard({ product, onOpen, onDelete, onToggleFavourite }) {
   return (
     <li className="flex flex-col rounded-lg bg-white p-3 shadow">
       {product.thumbnail ? (
@@ -6,7 +6,20 @@ function ProductCard({ product, onOpen, onDelete }) {
       ) : (
         <div className="mb-2 flex h-32 items-center justify-center rounded bg-gray-100 text-sm text-gray-500">No image</div>
       )}
-      <h3 className="font-semibold">{product.title}</h3>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="font-semibold">{product.title}</h3>
+        {onToggleFavourite && (
+          <button
+            type="button"
+            onClick={() => onToggleFavourite(product.id)}
+            aria-pressed={product.isFavourite}
+            aria-label={product.isFavourite ? "Remove from favourites" : "Add to favourites"}
+            className="text-xl text-red-600"
+          >
+            {product.isFavourite ? "♥" : "♡"}
+          </button>
+        )}
+      </div>
       <p className="text-sm text-gray-500">{product.category}</p>
       <p className="mb-2 font-bold">${product.price}</p>
       <div className="mt-auto flex gap-2">

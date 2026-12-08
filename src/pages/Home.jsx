@@ -9,6 +9,7 @@ import ProductDetail from "../components/ProductDetail.jsx"
 import ProductGridSkeleton from "../components/skeletons/ProductGridSkeleton.jsx"
 import AddProductForm from "../components/AddProductForm.jsx"
 import OrderStatus from "../components/OrderStatus.jsx"
+import { useToggleFavourite } from "../hooks/useToggleFavourite.js"
 
 const PAGE_SIZE = 12
 
@@ -66,6 +67,8 @@ function Home() {
       queryClient.setQueryData(saved.key, saved.previous)
     },
   })
+
+  const favouriteMutation = useToggleFavourite()
 
   // The Back and Forward buttons change the URL, so read it again
   useEffect(() => {
@@ -148,6 +151,7 @@ function Home() {
                 product={product}
                 onOpen={setSelectedId}
                 onDelete={(id) => deleteMutation.mutate(id)}
+                onToggleFavourite={(id) => favouriteMutation.mutate(id)}
               />
             ))}
           </ul>

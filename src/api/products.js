@@ -1,15 +1,25 @@
 import { client } from "./client.js"
+import { isFavourite } from "./favourites.js"
+
+// Add the isFavourite flag from our pretend favourites server to each product
+function withFavourite(product) {
+  return { ...product, isFavourite: isFavourite(product.id) }
+}
+
+function listWithFavourites(data) {
+  return { ...data, products: data.products.map(withFavourite) }
+}
 
 const FIELDS = "title,price,thumbnail,category,rating"
 
 export async function fetchProducts({ limit = 12, skip = 0 } = {}, signal) {
   const response = await client.get("/products", { params: { limit, skip, select: FIELDS }, signal })
-  return response.data
+  return listWithFavourites(response.data)
 }
 
 export async function fetchProduct(id, signal) {
   const response = await client.get(`/products/${id}`, { signal })
-  return response.data
+  return withFavourite(response.data)
 }
 
 export async function fetchCategories(signal) {
@@ -22,7 +32,7 @@ export async function fetchProductsByCategory(category, { limit = 12, skip = 0 }
     params: { limit, skip, select: FIELDS },
     signal,
   })
-  return response.data
+  return listWithFavourites(response.data)
 }
 
 export async function searchProducts(query, { limit = 12, skip = 0 } = {}, signal) {
