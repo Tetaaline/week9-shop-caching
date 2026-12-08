@@ -40,12 +40,28 @@ export function productListQuery({ category, limit = 12, skip = 0 }) {
   })
 }
 
-export function productDetailQuery(id) {
+// Look through every cached product list for this product
+function findInLists(queryClient, id) {
+  const listQueries = queryClient.getQueryCache().findAll({ queryKey: productKeys.lists() })
+  for (const query of listQueries) {
+    const product = query.state.data?.products.find((item) => item.id === id)
+    if (product) {
+      return { product, updatedAt: query.state.dataUpdatedAt }
+    }
+  }
+  return undefined
+}
+
+export function productDetailQuery(id, queryClient) {
   return queryOptions({
     queryKey: productKeys.detail(id),
     queryFn: ({ signal }) => fetchProduct(id, signal),
     staleTime: 2 * MINUTE,
     gcTime: 10 * MINUTE,
+    // Seed the detail with the product we already have from a list, so it opens with no loading state
+    initialData: () => findInLists(queryClient, id)?.product,
+    // Tell React Query how old that list data is, so it still refetches when it is stale
+    initialDataUpdatedAt: () => findInLists(queryClient, id)?.updatedAt,
   })
 }
 

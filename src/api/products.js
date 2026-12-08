@@ -13,7 +13,8 @@ function listWithFavourites(data) {
 const FIELDS = "title,price,thumbnail,category,rating"
 
 export async function fetchProducts({ limit = 12, skip = 0 } = {}, signal) {
-  const response = await client.get("/products", { params: { limit, skip, select: FIELDS }, signal })
+  // No "select" here: list items need every field, so they can seed the detail cache (initialData)
+  const response = await client.get("/products", { params: { limit, skip }, signal })
   return listWithFavourites(response.data)
 }
 
@@ -29,7 +30,7 @@ export async function fetchCategories(signal) {
 
 export async function fetchProductsByCategory(category, { limit = 12, skip = 0 } = {}, signal) {
   const response = await client.get(`/products/category/${category}`, {
-    params: { limit, skip, select: FIELDS },
+    params: { limit, skip },
     signal,
   })
   return listWithFavourites(response.data)
