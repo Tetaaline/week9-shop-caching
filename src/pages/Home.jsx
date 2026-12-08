@@ -8,6 +8,7 @@ import ProductCard from "../components/ProductCard.jsx"
 import ProductDetail from "../components/ProductDetail.jsx"
 import ProductGridSkeleton from "../components/skeletons/ProductGridSkeleton.jsx"
 import AddProductForm from "../components/AddProductForm.jsx"
+import OrderStatus from "../components/OrderStatus.jsx"
 
 const PAGE_SIZE = 12
 
@@ -100,6 +101,8 @@ function Home() {
           <span className="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-800">Refreshing…</span>
         )}
       </div>
+
+      <OrderStatus orderId={1001} />
 
       <label className="flex max-w-xs flex-col gap-1 text-sm">
         Category

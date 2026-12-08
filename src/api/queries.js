@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import { fetchCategories, fetchProduct, fetchProducts, fetchProductsByCategory } from "./products.js"
+import { fetchOrderStatus } from "./orders.js"
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
@@ -45,5 +46,21 @@ export function productDetailQuery(id) {
     queryFn: ({ signal }) => fetchProduct(id, signal),
     staleTime: 2 * MINUTE,
     gcTime: 10 * MINUTE,
+  })
+}
+
+export const orderKeys = {
+  all: ["orders"],
+  status: (orderId) => [...orderKeys.all, "status", orderId],
+}
+
+export function orderStatusQuery(orderId) {
+  return queryOptions({
+    queryKey: orderKeys.status(orderId),
+    queryFn: () => fetchOrderStatus(orderId),
+    staleTime: 0,
+    gcTime: 5 * MINUTE,
+    // Ask again every 5 seconds, and stop once the order is delivered
+    refetchInterval: (query) => (query.state.data?.status === "delivered" ? false : 5 * SECOND),
   })
 }

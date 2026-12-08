@@ -13,3 +13,4 @@ All of these are set in `src/api/queries.js` with key factories and `queryOption
 | Product list (one page) | `["products", "list", { category, limit, skip }]` | 30 s | 5 min | Prices and stock can change, but going back to a page I just saw should be instant. |
 | Product detail | `["products", "detail", id]` | 2 min | 10 min | One product changes rarely, and people often open the same product again. |
 | Related products | `["products", "list", { category, limit: 4, skip: 0 }]` | 30 s | 5 min | Uses the same list query, so it has the same reason as the product list. |
+| Order status | `["orders", "status", orderId]` | 0 | 5 min | Always want the latest status. It is polled every 5 s with `refetchInterval` and polling stops at "delivered". |
