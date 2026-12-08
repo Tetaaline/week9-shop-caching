@@ -1,25 +1,25 @@
-# Mini-shop with React Query
+# Tune the mini-shop's cache
 
-**Class session:** Week 9 – Day 3: TanStack React Query
+**Class session:** Week 9 – Day 5: Caching, Refetching & Stale Data
 
 **Author:** Teta Aline
 
 ## What it does
 
-The Week 9 Day 1 mini-shop (DummyJSON products), moved from `useEffect` fetching to **TanStack React Query**:
+The React Query mini-shop (DummyJSON products), with its cache tuned on purpose:
 
-- One `QueryClient` created at module level, with `QueryClientProvider` and React Query Devtools (`src/main.jsx`).
-- The product list uses `useQuery`: a skeleton while `isPending`, and a "Refreshing…" badge while `isFetching`.
-- The category and page are part of the list's query key: `["products", "list", { category, limit, skip }]`.
-- `useProduct(id)` uses the key `["products", "detail", id]`.
-- "More in this category" is a **dependent query**: it only runs (`enabled`) once the product has loaded.
-- "Add product" uses `useMutation` and puts the new product at the top of the cached list with `setQueryData`.
-- Delete uses `useMutation` with an optimistic update and rollback.
-- The category and page are still kept in the URL (`?category=...&page=...`).
+- **Query key factories + `queryOptions`** in `src/api/queries.js`: every query has its own `staleTime` and `gcTime`, with the reason written in [CACHE.md](CACHE.md).
+- **Order status widget:** a pretend order is polled every 5 seconds with `refetchInterval` (placed → packed → shipped → delivered) and polling stops at "delivered".
+- **♥ favourite button** on the cards and in the product details: an optimistic update of the list **and** detail caches, rollback on error (tick "Make favourite requests fail" to test it), and `invalidateQueries` in `onSettled`.
+- **Detail seeded from the list:** opening a product uses `initialData` from the cached list, so it opens with no loading state.
 
-**Note:** DummyJSON only simulates saving, so added and deleted products are not really stored.
+DummyJSON can't save favourites or track orders, so `src/api/favourites.js` and `src/api/orders.js` pretend to be the server (in memory, reset on refresh).
 
-See [NOTES.md](NOTES.md) for the fetching code before and after.
+[CACHE.md](CACHE.md) has:
+
+1. Steps to see each refetch trigger in React Query Devtools (navigating, switching tabs, offline/online), with a table to fill in.
+2. A table of every query with its `staleTime`, `gcTime` and a one-line reason.
+3. Network-tab steps for the browser's own cache, the `Cache-Control` headers DummyJSON sends, and a table for three responses served from memory or disk cache.
 
 ## How to run it
 
