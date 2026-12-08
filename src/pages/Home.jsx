@@ -10,6 +10,7 @@ import ProductGridSkeleton from "../components/skeletons/ProductGridSkeleton.jsx
 import AddProductForm from "../components/AddProductForm.jsx"
 import OrderStatus from "../components/OrderStatus.jsx"
 import { useToggleFavourite } from "../hooks/useToggleFavourite.js"
+import { setFavouriteFailure } from "../api/favourites.js"
 
 const PAGE_SIZE = 12
 
@@ -69,6 +70,12 @@ function Home() {
   })
 
   const favouriteMutation = useToggleFavourite()
+  const [failFavourites, setFailFavourites] = useState(false)
+
+  function handleFailChange(checked) {
+    setFailFavourites(checked)
+    setFavouriteFailure(checked)
+  }
 
   // The Back and Forward buttons change the URL, so read it again
   useEffect(() => {
@@ -106,6 +113,16 @@ function Home() {
       </div>
 
       <OrderStatus orderId={1001} />
+
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={failFavourites} onChange={(event) => handleFailChange(event.target.checked)} />
+        Make favourite requests fail (to test the rollback)
+      </label>
+      {favouriteMutation.isError && (
+        <p role="alert" className="rounded border border-yellow-300 bg-yellow-50 p-3 text-yellow-800">
+          {favouriteMutation.error.message}. The heart was put back.
+        </p>
+      )}
 
       <label className="flex max-w-xs flex-col gap-1 text-sm">
         Category
