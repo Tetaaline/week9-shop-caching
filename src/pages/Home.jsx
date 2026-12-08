@@ -2,7 +2,8 @@ import { useEffect, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { createProduct, deleteProduct } from "../api/products.js"
 import { useCategories } from "../hooks/useCategories.js"
-import { productListKey, useProducts } from "../hooks/useProducts.js"
+import { useProducts } from "../hooks/useProducts.js"
+import { productKeys } from "../api/queries.js"
 import ProductCard from "../components/ProductCard.jsx"
 import ProductDetail from "../components/ProductDetail.jsx"
 import ProductGridSkeleton from "../components/skeletons/ProductGridSkeleton.jsx"
@@ -36,7 +37,7 @@ function Home() {
       // DummyJSON gives every new product id 195, so we make our own id to keep the keys unique
       const product = { ...created, id: Date.now(), category: "new" }
       // Put the new product at the top of the cached list, without fetching again
-      queryClient.setQueryData(productListKey(listParams), (old) => {
+      queryClient.setQueryData(productKeys.list(listParams), (old) => {
         if (!old) {
           return old
         }
@@ -49,7 +50,7 @@ function Home() {
   const deleteMutation = useMutation({
     mutationFn: deleteProduct,
     onMutate: async (id) => {
-      const key = productListKey(listParams)
+      const key = productKeys.list(listParams)
       // Stop a refetch that is on its way from overwriting our change
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData(key)

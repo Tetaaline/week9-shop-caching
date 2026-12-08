@@ -1,0 +1,49 @@
+import { queryOptions } from "@tanstack/react-query"
+import { fetchCategories, fetchProduct, fetchProducts, fetchProductsByCategory } from "./products.js"
+
+const SECOND = 1000
+const MINUTE = 60 * SECOND
+
+// Key factories: every query key is built here, so keys are always spelled the same way
+// and related keys can be matched together (e.g. productKeys.lists() matches every list).
+export const categoryKeys = {
+  all: ["categories"],
+}
+
+export const productKeys = {
+  all: ["products"],
+  lists: () => [...productKeys.all, "list"],
+  list: (params) => [...productKeys.lists(), params],
+  details: () => [...productKeys.all, "detail"],
+  detail: (id) => [...productKeys.details(), id],
+}
+
+// queryOptions keeps the key, the fetch function and the cache times together in one place,
+// so useQuery, prefetchQuery and getQueryData all use exactly the same settings.
+export function categoriesQuery() {
+  return queryOptions({
+    queryKey: categoryKeys.all,
+    queryFn: ({ signal }) => fetchCategories(signal),
+    staleTime: Infinity,
+    gcTime: 30 * MINUTE,
+  })
+}
+
+export function productListQuery({ category, limit = 12, skip = 0 }) {
+  return queryOptions({
+    queryKey: productKeys.list({ category, limit, skip }),
+    queryFn: ({ signal }) =>
+      category ? fetchProductsByCategory(category, { limit, skip }, signal) : fetchProducts({ limit, skip }, signal),
+    staleTime: 30 * SECOND,
+    gcTime: 5 * MINUTE,
+  })
+}
+
+export function productDetailQuery(id) {
+  return queryOptions({
+    queryKey: productKeys.detail(id),
+    queryFn: ({ signal }) => fetchProduct(id, signal),
+    staleTime: 2 * MINUTE,
+    gcTime: 10 * MINUTE,
+  })
+}
